@@ -30,6 +30,7 @@ SUPPORTED_VERSIONS = (
     DRGVersion(42, 1, date(2025, 4, 1)),
     DRGVersion(43, 0, date(2025, 10, 1)),
     DRGVersion(43, 1, date(2026, 4, 1)),
+    DRGVersion(44, 0, date(2026, 10, 1)),
 )
 
 VERSION_BY_NAME = {version.name: version for version in SUPPORTED_VERSIONS}

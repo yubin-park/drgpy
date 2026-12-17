@@ -5,6 +5,29 @@ def mdc08(x, version=40):
     if x["_MDC08"] == 0:
         return y
 
+    if version >= 44:
+        extensive_fusion = (
+            x["523&524&525|EXTENSIVE FUSIONS ORPCS"]
+            or x["523&524&525|ONE OF 1"] * x["523&524&525|WITH ONE OF 1"]
+            or x["523&524&525|ONE OF 2"] * x["523&524&525|WITH ONE OF 2"]
+        )
+        if (extensive_fusion
+                or x["523&524&525|CUSTOM-MADE ANATOMICALLY AND VIRTUALLY DESIGNED INTERBODY FUSION DEVICE (CMAVDIFD) ORPCS"]
+                or x["523&524&525|TULIP CONNECTOR INTERNAL FIXATION DEVICE ORPCS"]):
+            y.append("523" if x["_MCC"] else "524" if x["_CC"] else "525")
+
+        if x["449|ORPCS"] > 0:
+            y.append("449")
+
+        if x["403&404|KNEE OR HIP INFECTION ORPCS"] * x["403&404|PERIPROSTHETIC JOINT INFECTION PDX"] > 0:
+            filler = x["403&404|ANTIBIOTIC-ELUTING BONE VOID FILLER NON-ORPCS"]
+            y.append("403" if x["_MCC"] or filler else "404")
+
+        if x["400|KNEE PROCEDURE ORPCS"] * x["400|INFECTION PDX"] > 0:
+            y.append("400")
+        elif x["488&489|KNEE PROCEDURE ORPCS"] > 0:
+            y.append("488" if x["_MCC"] or x["_CC"] else "489")
+
     if version >= 42:
         single_anterior = x["402|SINGLE LEVEL ANTERIOR SPINAL FUSION ORPCS"]
         single_posterior = x["402|SINGLE LEVEL POSTERIOR SPINAL FUSION ORPCS"]
@@ -101,8 +124,8 @@ def mdc08(x, version=40):
         else:
             y.append("462")
 
-    if x["463&464&465|ORPCS"] > 0:
-        if x["_MCC"] > 0:
+    if x["463&464&465|ORPCS"] + x["463&464&465|NON-ORPCS"] > 0:
+        if x["_MCC"] or x["463&464&465|ANTIBIOTIC-ELUTING BONE VOID/FILLER NON-ORPCS"]:
             y.append("463")
         elif x["_CC"] > 0:
             y.append("464")
@@ -138,7 +161,7 @@ def mdc08(x, version=40):
             y.append("473")
 
     if x["474&475&476|ORPCS"] > 0:
-        if x["_MCC"] > 0:
+        if x["_MCC"] or x["474&475&476|ANTIBIOTIC-ELUTING BONE VOID FILLER NON-ORPCS"]:
             y.append("474")
         elif x["_CC"] > 0:
             y.append("475")
@@ -146,7 +169,7 @@ def mdc08(x, version=40):
             y.append("476")
 
     if x["477&478&479|ORPCS"] > 0:
-        if x["_MCC"] > 0:
+        if x["_MCC"] or x["477&478&479|ANTIBIOTIC-ELUTING BONE VOID FILLER NON-ORPCS"]:
             y.append("477")
         elif x["_CC"] > 0:
             y.append("478")
@@ -154,7 +177,7 @@ def mdc08(x, version=40):
             y.append("479")
 
     if x["480&481&482|ORPCS"] > 0:
-        if x["_MCC"] > 0:
+        if x["_MCC"] or x["480&481&482|ANTIBIOTIC-ELUTING BONE VOID FILLER NON-ORPCS"]:
             y.append("480")
         elif x["_CC"] > 0:
             y.append("481")
@@ -190,7 +213,7 @@ def mdc08(x, version=40):
             y.append("520")
 
     if x["492&493&494|ORPCS"] > 0:
-        if x["_MCC"] > 0:
+        if x["_MCC"] or x["492&493&494|ANTIBIOTIC-ELUTING BONE VOID FILLER NON-ORPCS"]:
             y.append("492")
         elif x["_CC"] > 0:
             y.append("493")
@@ -467,7 +490,7 @@ def mdc10(x):
         return y
 
     if x["616&617&618|ORPCS"] > 0:
-        if x["_MCC"] > 0:
+        if x["_MCC"] or x["616&617&618|ANTIBIOTIC-ELUTING BONE VOID FILLER NON-ORPCS"]:
             y.append("616")
         elif x["_CC"] > 0:
             y.append("617")
@@ -505,7 +528,7 @@ def mdc10(x):
             y.append("627")
 
     if x["628&629&630|ORPCS"] + x["628&629&630|OR NON-ORPCS"] > 0:
-        if x["_MCC"] > 0:
+        if x["_MCC"] or x["628&629&630|ANTIBIOTIC-ELUTING BONE VOID FILLER NON-ORPCS"]:
             y.append("628")
         elif x["_CC"] > 0:
             y.append("629")
@@ -539,7 +562,7 @@ def mdc10(x):
 
     return y
 
-def mdc11(x):
+def mdc11(x, version=40):
 
     y = []
     if x["_MDC11"] == 0:
@@ -564,7 +587,12 @@ def mdc11(x):
 
     s1 = "656&657&658&659&660&661|KIDNEY AND URETER PROCEDURE ORPCS"
     s2 = "656&657&658&659&660&661|NEOPLASM PDX"
-    if x[s1] > 0:
+    if version >= 44:
+        if x["656&657&658|KIDNEY AND URETER PROCEDURE ORPCS"] * x["656&657&658|NEOPLASM PDX"] > 0:
+            y.append("656" if x["_MCC"] else "657" if x["_CC"] else "658")
+        elif x["659&660&661|KIDNEY AND URETER PROCEDURE ORPCS"] > 0:
+            y.append("659" if x["_MCC"] else "660" if x["_CC"] else "661")
+    elif x[s1] > 0:
         if x[s2] > 0:
             if x["_MCC"] > 0:
                 y.append("656")

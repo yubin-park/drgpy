@@ -3,6 +3,7 @@ from datetime import date
 
 from drgpy._versions import LATEST_VERSION, get_version_for_date
 from drgpy.msdrg import DRGEngine
+from drgpy.msdrg_allvers import DRGEngineAllVers
 
 
 class TestModernVersions(unittest.TestCase):
@@ -21,10 +22,12 @@ class TestModernVersions(unittest.TestCase):
             date(2025, 4, 1): "v42.1",
             date(2025, 10, 1): "v43",
             date(2026, 4, 1): "v43.1",
+            date(2026, 9, 30): "v43.1",
+            date(2026, 10, 1): "v44",
         }
         for effective_date, expected in cases.items():
             self.assertEqual(get_version_for_date(effective_date).name, expected)
-        self.assertEqual(LATEST_VERSION.name, "v43.1")
+        self.assertEqual(LATEST_VERSION.name, "v44")
 
     def test_v41_rule_changes(self):
         self.assertEqual(
@@ -95,6 +98,39 @@ class TestModernVersions(unittest.TestCase):
         acquired = self.v43_1.get_features(["I21A1", "E0800"], [], poa=["Y", "N"])
         self.assertEqual(present["_MCC"], 1)
         self.assertEqual(acquired["_MCC"], 0)
+
+    def test_v44_rule_changes(self):
+        engine = DRGEngine()
+        self.assertEqual(engine.version, "v44")
+        cases = [
+            (["J189"], ["5A1522F"], "F", "003"),
+            (["J189"], ["0B110F4"], "F", "004"),
+            (["E0800"], ["3E033U1"], "F", "010"),
+            (["E0800", "N186"], ["3E033U1", "0TY00Z0"], "F", "008"),
+            (["E0800", "N186"], ["3E033U1", "0TY00Z0", "5A1D70Z"], "F", "019"),
+            (["I25110", "A021"], ["0JWT0PZ"], "F", "210"),
+            (["I25110"], ["015K0ZZ"], "F", "362"),
+            (["M00061"], ["0M9N40Z"], "F", "400"),
+            (["T8453XA"], ["0SPC0JZ"], "F", "404"),
+            (["T8453XA"], ["0SPC0JZ", "XW0V0BC"], "F", "403"),
+            (["M48061"], ["0SW90JZ"], "F", "449"),
+            (["M48061", "D62"], ["0RG8070"], "F", "524"),
+            (["M48061"], ["0RG7070", "0SG1071"], "F", "428"),
+            (["C641"], ["0TT00ZZ"], "F", "658"),
+            (["N200"], ["0TT00ZZ"], "F", "661"),
+            (["C61"], ["00HE0MZ"], "M", "716"),
+            (["C569"], ["0UT70ZZ"], "F", "733"),
+        ]
+        for diagnoses, procedures, gender, expected in cases:
+            with self.subTest(diagnoses=diagnoses, procedures=procedures):
+                self.assertEqual(engine.get_drg(diagnoses, procedures, gender), expected)
+
+    def test_v44_discharge_date_changes_spinal_fusion_grouping(self):
+        engine = DRGEngineAllVers()
+        diagnoses = ["M48061"]
+        procedures = ["0RG7070", "0SG1070"]
+        self.assertEqual(engine.get_drg(diagnoses, procedures, "2026-09-30"), "458")
+        self.assertEqual(engine.get_drg(diagnoses, procedures, "2026-10-01"), "525")
 
     def test_minimized_real_world_regressions(self):
         cases = [

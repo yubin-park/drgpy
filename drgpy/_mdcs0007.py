@@ -1,7 +1,10 @@
 
-def mdc00(x):
+def mdc00(x, version=40):
 
     y = []
+
+    if version >= 44 and x["018|T-CELL IMMUNOTHERAPY ORPCS"] + x["018|NON-ORPCS"] > 0:
+        y.append("018")
 
     # 001 - 002
     if (x["001&002|HEART TRANSPLANT ORPCS"] +
@@ -16,11 +19,12 @@ def mdc00(x):
     # c1: TRACHEOSTOMY WITH 
     # c2:    (MV >96 HOURS OR PDX EXCEPT FACE, MOUTH AND NECK)
     # c3:     WITH/WITHOUT MAJOR O.R. PROCEDURE
-    c1 = (x["003&004|TRACHEOSTOMY ORPCS"] + x["003&004|OR NON-ORPCS"])
-    c2 = (x["003&004|MECHANICAL VENTILATION >96 HOURS NON-ORPCS"] + 
+    tracheostomy_group = "003" if version >= 44 else "003&004"
+    c1 = x[f"{tracheostomy_group}|TRACHEOSTOMY ORPCS"] + x[f"{tracheostomy_group}|OR NON-ORPCS"]
+    c2 = (x[f"{tracheostomy_group}|MECHANICAL VENTILATION >96 HOURS NON-ORPCS"] +
             int(x["011&012&013|PDX"] == 0))
     c3 = x["_ORPCS_EXTENSIVE"] - x["_ORPCS|003"] # NOTE: ORPRCS other than 003 ORPCS
-    if x["003&004|ECMO ORPCS"] + x["003&004|NON-ORPCS"] > 0:
+    if x[f"{tracheostomy_group}|ECMO ORPCS"] + x[f"{tracheostomy_group}|NON-ORPCS"] > 0:
         y.append("003")
     elif c1 * c2 > 0:
         if c3 > 0:
@@ -44,7 +48,13 @@ def mdc00(x):
         y.append("007")
 
     # 008
-    if x["008|ORPCS"] * x["008|PSDX"] * x["008|AND PSDX"] > 0:
+    if version >= 44:
+        pancreas_or_islet = x["008|PANCREAS TRANSPLANT ORPCS"] + x["008|ISLET CELL TRANSPLANT ORPCS"]
+        if pancreas_or_islet * x["008|KIDNEY TRANSPLANT ORPCS"] * x["008|RENAL FAILURE PSDX"] * x["008|DIABETES PSDX"] > 0:
+            y.append("019" if x["019|AND NON-ORPCS"] > 0 else "008")
+        elif (x["010|PANCREAS TRASNPLANT ORPCS"] + x["010|ISLET CELL TRANSPLANT ORPCS"]) * x["010|DIABETES PSDX"] > 0:
+            y.append("010")
+    elif x["008|ORPCS"] * x["008|PSDX"] * x["008|AND PSDX"] > 0:
         y.append("008")
 
     # 016 - 017
@@ -57,7 +67,7 @@ def mdc00(x):
             y.append("017")
 
     # 010
-    if x["010|ORPCS"] * x["010|PSDX"] > 0:
+    if version < 44 and x["010|ORPCS"] * x["010|PSDX"] > 0:
         y.append("010")
 
     # 011 - 013
@@ -928,6 +938,9 @@ def mdc05(x, version):
         else:
             y.append("257")
 
+    if x["210&211|CARDIAC PACEMAKER REVISION OR DEVICE REPLACEMENT ORPCS"] + x["210&211|NON-ORPCS"] > 0:
+        y.append("210" if x["_MCC"] > 0 else "211")
+
     if x["258&259|NON ORPCS"] > 0:
         if x["_MCC"] > 0:
             y.append("258")
@@ -947,6 +960,9 @@ def mdc05(x, version):
 
     if x["264|ORPCS"] > 0:
         y.append("264")
+
+    if x["361&362|ORPCS"] > 0:
+        y.append("361" if x["_MCC"] > 0 else "362")
 
     # 280 - 285
     if x["280&281&282&283&284&285|PDX OR SDX"] > 0:

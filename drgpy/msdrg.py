@@ -170,8 +170,8 @@ class DRGEngine:
         return Counter(x)
 
     def _evaluate(self, x):
-        pre_mdc_results = mdcs0007.mdc00(x)
         major_version = self.version_info.major
+        pre_mdc_results = mdcs0007.mdc00(x, major_version)
         mdc_results = []
         mdc_results += mdcs0007.mdc01(x, major_version)
         mdc_results += mdcs0007.mdc02(x)
@@ -183,7 +183,7 @@ class DRGEngine:
         mdc_results += mdcs0811.mdc08(x, major_version)
         mdc_results += mdcs0811.mdc09(x)
         mdc_results += mdcs0811.mdc10(x)
-        mdc_results += mdcs0811.mdc11(x)
+        mdc_results += mdcs0811.mdc11(x, major_version)
         mdc_results += mdcs1221.mdc12(x)
         mdc_results += mdcs1221.mdc13(x)
         mdc_results += mdcs1221.mdc14(x, major_version)
