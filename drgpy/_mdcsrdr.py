@@ -116,6 +116,8 @@ def parse_D(line, cursor, cache, _cursor):
         return
 
     phrase = shorten(line)
+    if cache["C"] == "403&404" and phrase == "PERIPROSTHETIC JOINT INFECTION":
+        phrase += " PDX"
     if _cursor != "D":
         # NOTE: to keep track of duplicate names
         cache["L"][get_label(cache)] = 1
@@ -134,6 +136,13 @@ def parse_E(line, cursor, dxmap, prmap, cache, _cursor):
     line = line.strip() 
     if line == "":
         update_mapping(dxmap, prmap, cache)
+        return
+
+    if cache["C"] == "523&524&525" and line in {"One of", "with one of"}:
+        update_mapping(dxmap, prmap, cache)
+        cache["D"] = line.upper() + " " + str(cache["fusion_pair"])
+        if line == "with one of":
+            cache["fusion_pair"] += 1
         return
 
     dx_lst = re.findall(dx_pttrn + r"\s+", line)
@@ -183,6 +192,7 @@ def read(fn, dxmap, prmap):
             "C": "", 
             "D": "",
             "E": [],
+            "fusion_pair": 1,
             "_": defaultdict(dict),
             "L": {}}
     with open_text(fn) as fp:

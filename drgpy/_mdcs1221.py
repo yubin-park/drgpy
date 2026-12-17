@@ -32,7 +32,11 @@ def mdc12(x):
     s1 = ("715&716&717&718|OTHER MALE REPRODUCTIVE SYSTEM O.R. " + 
             "PROCEDURE ORPCS")
     s2 = "715&716&717&718|MALIGNANCY PDX"
-    if x[s1] > 0:
+    if x["715&716|OTHER MALE REPRODUCTIVE SYSTEM O.R. PROCEDURE ORPCS"] * x["715&716|MALIGNANCY PDX"] > 0:
+        y.append("715" if x["_MCC"] or x["_CC"] else "716")
+    elif x["717&718|OTHER MALE REPRODUCTIVE SYSTEM O.R. PROCEDURE ORPCS"] > 0:
+        y.append("717" if x["_MCC"] or x["_CC"] else "718")
+    elif x[s1] > 0:
         if x[s2] > 0:
             if x["_MCC"] + x["_CC"] > 0:
                 y.append("715")
@@ -87,7 +91,9 @@ def mdc13(x):
     s1 = "736&737&738&739&740&741|UTERINE AND ADNEXAL PROCEDURE ORPCS"
     s2 = "736&737&738&739&740&741|OVARIAN/ADNEXAL MALIGNANCY PDX"
     s3 = "736&737&738&739&740&741|NON-OVARIAN/ADNEXAL MALIGNANCY PDX"
-    if x[s1] > 0:
+    if x["731&732&733|UTERINE AND ADNEXAL PROCEDURE ORPCS"] * x["731&732&733|MALIGNANCY PDX"] > 0:
+        y.append("731" if x["_MCC"] else "732" if x["_CC"] else "733")
+    elif x[s1] > 0:
         if x[s2] > 0:
             if x["_MCC"] > 0:
                 y.append("736")

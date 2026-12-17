@@ -2,7 +2,7 @@
 
 `drgpy` is a Python library for assigning a combination of diagnosis and procedure codes to Diagnosis Related Groups (MS-DRG) that is used in Medicare inpatient reimbursement today.
 
-The default version is MS-DRG v43.1, effective April 1, 2026. Bundled versions range from v36 through v43.1.
+The default version is MS-DRG v44, effective October 1, 2026. Bundled versions range from v36 through v44.
 
 Published distributions contain deterministic compressed runtime snapshots for
 each supported version. The original CMS text files remain in the Git repository
@@ -118,8 +118,8 @@ Use the wrapper to select the version effective on the supplied discharge date:
                 YYYY-MM-DD format
                 Depending on the date of the claim,
                 the engine will choose the appropriate version.
-                For example, 2025-10-01 selects v43 and
-                2026-04-01 selects v43.1.
+                For example, 2026-04-01 selects v43.1 and
+                2026-10-01 selects v44.
         gender: str
                 "F" or "M"
         is_alive: boolean
@@ -132,7 +132,7 @@ NOTE that this usage doesn't require the date field.
 
 ```python
 >>> from drgpy.msdrg import DRGEngine
->>> de = DRGEngine(version="v43.1")
+>>> de = DRGEngine(version="v44")
 >>> print(de.get_drg.__doc__)
 
         Return the corresponding DRG code for the diagnoses and procedures
